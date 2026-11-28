@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Menu — FoodHeaven</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            serif: ['"Playfair Display"', 'serif'],
+          },
+          colors: {
+            amber: { 400: '#fbbf24', 500: '#f59e0b', 600: '#d97706' }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-stone-950 text-stone-100 font-sans min-h-screen flex flex-col selection:bg-amber-500 selection:text-stone-950">
+
+  <!-- Navigation -->
+  <nav class="sticky top-0 z-50 bg-stone-950/90 backdrop-blur-md border-b border-stone-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20">
+        <a href="/" class="flex items-center gap-3 group">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-600 to-amber-400 flex items-center justify-center shadow-lg shadow-amber-500/20 group-hover:scale-105 transition-transform">
+            <i class="fa-solid fa-utensils text-stone-950 text-lg"></i>
+          </div>
+          <div>
+            <span class="font-serif text-2xl font-bold tracking-tight text-white group-hover:text-amber-400 transition-colors">FoodHeaven</span>
+            <span class="block text-[10px] tracking-widest text-amber-500 font-bold uppercase -mt-1">Fine Dining & Bistro</span>
+          </div>
+        </a>
+
+        <div class="hidden md:flex items-center gap-8 text-sm font-medium">
+          <a href="/" class="text-stone-300 hover:text-amber-400 transition-colors">Home</a>
+          <a href="/menu.html" class="text-amber-400">Menu</a>
+          <a href="/reservation.html" class="text-stone-300 hover:text-amber-400 transition-colors">Reservations</a>
+          <a href="/contact.html" class="text-stone-300 hover:text-amber-400 transition-colors">Contact</a>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <a href="/cart.html" class="relative p-2.5 rounded-full bg-stone-900 border border-stone-800 hover:border-amber-500/50 hover:text-amber-400 text-stone-300 transition-colors">
+            <i class="fa-solid fa-basket-shopping text-base"></i>
+            <span class="cart-count-badge absolute -top-1 -right-1 bg-amber-500 text-stone-950 text-[10px] font-extrabold w-5 h-5 rounded-full flex items-center justify-center hidden">0</span>
+          </a>
+          <div id="nav-auth-links" class="flex items-center gap-3"></div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Page Header -->
+  <header class="py-12 bg-stone-900/60 border-b border-stone-800 text-center">
+    <div class="max-w-4xl mx-auto px-4">
+      <span class="text-amber-400 text-xs font-bold tracking-widest uppercase">Culinary Excellence</span>
+      <h1 class="font-serif text-4xl md:text-5xl font-bold text-white mt-1">Our Artisan Menu</h1>
+      <p class="text-stone-400 text-sm mt-3 max-w-xl mx-auto">
+        Handcrafted dishes cooked fresh to order. Filter by category or search your favorite cravings.
+      </p>
+
+      <!-- Search Input -->
+      <div class="mt-8 max-w-md mx-auto relative">
+        <i class="fa-solid fa-search absolute left-4 top-1/2 -translate-y-1/2 text-stone-400 text-sm"></i>
+        <input type="text" id="menu-search" placeholder="Search dishes (e.g., Biryani, Burger, Tikka)..."
+               class="w-full pl-11 pr-4 py-3 rounded-2xl bg-stone-900 border border-stone-700/80 focus:border-amber-500 text-white placeholder-stone-500 text-sm focus:outline-none transition-colors">
+      </div>
+    </div>
+  </header>
+
+  <!-- Category Filter Pills -->
+  <div class="sticky top-20 z-40 bg-stone-950/95 backdrop-blur border-b border-stone-800/80 py-4">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div id="category-pills" class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+        <button data-category="" class="category-btn px-5 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap bg-amber-500 text-stone-950">
+          All Dishes
+        </button>
+        <button data-category="Starters" class="category-btn px-5 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap bg-stone-900 text-stone-300 hover:text-white border border-stone-800">
+          Starters
+        </button>
+        <button data-category="Mains" class="category-btn px-5 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap bg-stone-900 text-stone-300 hover:text-white border border-stone-800">
+          Mains
+        </button>
+        <button data-category="Desi" class="category-btn px-5 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap bg-stone-900 text-stone-300 hover:text-white border border-stone-800">
+          Desi
+        </button>
+        <button data-category="BBQ" class="category-btn px-5 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap bg-stone-900 text-stone-300 hover:text-white border border-stone-800">
+          BBQ
+        </button>
+        <button data-category="Healthy" class="category-btn px-5 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap bg-stone-900 text-stone-300 hover:text-white border border-stone-800">
+          Healthy
+        </button>
+        <button data-category="Desserts" class="category-btn px-5 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap bg-stone-900 text-stone-300 hover:text-white border border-stone-800">
+          Desserts
+        </button>
+        <button data-category="Drinks" class="category-btn px-5 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap bg-stone-900 text-stone-300 hover:text-white border border-stone-800">
+          Drinks
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Menu Grid -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 flex-1">
+    <div id="menu-items-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+      <div class="animate-pulse bg-stone-900 rounded-2xl h-80 border border-stone-800"></div>
+      <div class="animate-pulse bg-stone-900 rounded-2xl h-80 border border-stone-800"></div>
+      <div class="animate-pulse bg-stone-900 rounded-2xl h-80 border border-stone-800"></div>
+      <div class="animate-pulse bg-stone-900 rounded-2xl h-80 border border-stone-800"></div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-stone-950 border-t border-stone-800 py-8 text-center text-xs text-stone-500">
+    <p>&copy; 2026 FoodHeaven. Handcrafted with passion.</p>
+  </footer>
+
+  <script src="/config.js"></script>
+  <script src="/js/api.js"></script>
+  <script>
+    let allMenuItems = [];
+    let currentCategory = '';
+    let searchQuery = '';
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      FoodHeaven.initNavbar('menu');
+      await loadMenu();
+
+      // Search input listener
+      const searchInput = document.getElementById('menu-search');
+      searchInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value.toLowerCase().trim();
+        renderMenu();
+      });
+
+      // Category pills listener
+      document.querySelectorAll('.category-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.category-btn').forEach(b => {
+            b.className = 'category-btn px-5 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap bg-stone-900 text-stone-300 hover:text-white border border-stone-800';
+          });
+          btn.className = 'category-btn px-5 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap bg-amber-500 text-stone-950';
+          currentCategory = btn.getAttribute('data-category');
+          renderMenu();
+        });
+      });
+    });
+
+    async function loadMenu() {
+      try {
+        const data = await FoodHeaven.apiRequest('/api/menu');
+        allMenuItems = data.items || [];
+        renderMenu();
+      } catch (err) {
+        console.error(err);
+        document.getElementById('menu-items-grid').innerHTML = `
+          <div class="col-span-full text-center py-12 text-stone-400">
+            <i class="fa-solid fa-triangle-exclamation text-amber-500 text-3xl mb-3"></i>
+            <p>Could not load the menu items.</p>
+          </div>
+        `;
+      }
+    }
+
+    function renderMenu() {
+      const container = document.getElementById('menu-items-grid');
+      let filtered = allMenuItems;
+
+      if (currentCategory) {
+        filtered = filtered.filter(item => (item.category || '').toLowerCase() === currentCategory.toLowerCase());
+      }
+
+      if (searchQuery) {
+        filtered = filtered.filter(item => 
+          (item.name || '').toLowerCase().includes(searchQuery) ||
+          (item.description || '').toLowerCase().includes(searchQuery)
+        );
+      }
+
+      if (!filtered.length) {
+        container.innerHTML = `
+          <div class="col-span-full text-center py-16 text-stone-400">
+            <i class="fa-solid fa-plate-wheat text-4xl text-stone-600 mb-3 block"></i>
+            <p class="text-sm">No dishes matched your criteria.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => `
+        <div class="bg-stone-900 rounded-2xl overflow-hidden border border-stone-800 hover:border-amber-500/40 transition-all duration-300 hover:-translate-y-1 group flex flex-col justify-between">
+          <div>
+            <div class="h-44 overflow-hidden relative">
+              <img src="${item.image_url || '/images/bbq/bbq_platter.jpg'}" alt="${item.name}" 
+                   class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                   onerror="this.src='/images/bbq/bbq_platter.jpg'">
+              <span class="absolute top-2.5 left-2.5 bg-stone-950/80 backdrop-blur px-2.5 py-1 rounded-full text-[10px] font-bold text-amber-400 uppercase tracking-widest border border-amber-500/20">
+                ${item.category}
+              </span>
+              <span class="absolute top-2.5 right-2.5 bg-stone-950/80 backdrop-blur px-2 py-0.5 rounded-full text-[10px] font-bold text-amber-300 flex items-center gap-1">
+                <i class="fa-solid fa-star text-amber-400 text-xs"></i> ${item.rating || 4.7}
+              </span>
+            </div>
+            <div class="p-4">
+              <h3 class="font-bold text-sm text-white group-hover:text-amber-400 transition-colors">${item.name}</h3>
+              <p class="text-xs text-stone-400 mt-1.5 line-clamp-2 leading-relaxed">${item.description}</p>
+            </div>
+          </div>
+          <div class="p-4 pt-0 flex items-center justify-between border-t border-stone-800/60 mt-3">
+            <span class="font-serif text-base font-bold text-white">$${Number(item.price).toFixed(2)}</span>
+            <button onclick="addToCartHandler(${JSON.stringify(item).replace(/"/g, '&quot;')})" 
+                    class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-1 shadow-md shadow-amber-500/20">
+              <i class="fa-solid fa-plus text-[10px]"></i> Add
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addToCartHandler(item) {
+      FoodHeaven.addToCart(item);
+      const toast = document.createElement('div');
+      toast.className = 'fixed bottom-5 right-5 z-50 bg-amber-500 text-stone-950 font-bold px-4 py-3 rounded-xl shadow-xl flex items-center gap-2 text-xs transition-all animate-bounce';
+      toast.innerHTML = `<i class="fa-solid fa-check-circle"></i> Added ${item.name} to cart!`;
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 2200);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: foodheaven-backend
+    ports:
+      - "8081:8081"
+    environment:
+      - PORT=8081
+      - DATABASE_URL=${DATABASE_URL:-}
+      - FOODHEAVEN_ADMIN_USERNAME=${FOODHEAVEN_ADMIN_USERNAME:-admin}
+      - FOODHEAVEN_ADMIN_PASSWORD=${FOODHEAVEN_ADMIN_PASSWORD:-AdminPass123!}
+      - FOODHEAVEN_ADMIN_EMAIL=${FOODHEAVEN_ADMIN_EMAIL:-admin@foodheaven.com}
+    restart: unless-stopped
+
+  frontend:
+    image: nginx:alpine
+    container_name: foodheaven-frontend
+    ports:
+      - "3000:80"
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+    restart: unless-stopped
+    depends_on:
+      - backend

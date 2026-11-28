@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — FoodHeaven</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            serif: ['"Playfair Display"', 'serif'],
+          },
+          colors: {
+            amber: { 400: '#fbbf24', 500: '#f59e0b', 600: '#d97706' }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-stone-950 text-stone-100 font-sans min-h-screen flex flex-col items-center justify-center p-4 selection:bg-amber-500 selection:text-stone-950">
+
+  <div class="max-w-md w-full">
+    <!-- Brand Header -->
+    <div class="text-center mb-8">
+      <a href="/" class="inline-flex items-center gap-3 group mb-3">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-600 to-amber-400 flex items-center justify-center shadow-lg shadow-amber-500/20 group-hover:scale-105 transition-transform">
+          <i class="fa-solid fa-utensils text-stone-950 text-xl"></i>
+        </div>
+        <span class="font-serif text-3xl font-bold tracking-tight text-white group-hover:text-amber-400 transition-colors">FoodHeaven</span>
+      </a>
+      <h2 class="font-serif text-2xl font-bold text-white">Welcome Back</h2>
+      <p class="text-stone-400 text-xs mt-1">Sign in to track orders and redeem dining loyalty points.</p>
+    </div>
+
+    <!-- Login Card -->
+    <div class="bg-stone-900 border border-stone-800 rounded-3xl p-8 shadow-2xl">
+      <form id="login-form" class="space-y-4">
+        <div id="login-error" class="hidden p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 text-xs flex items-center gap-2">
+          <i class="fa-solid fa-circle-exclamation"></i>
+          <span id="login-error-text">Invalid credentials</span>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-stone-300 mb-1.5">Username or Email</label>
+          <input type="text" id="login-ident" required placeholder="admin or guest"
+                 class="w-full px-4 py-3 rounded-xl bg-stone-950 border border-stone-800 focus:border-amber-500 text-white text-xs focus:outline-none">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-stone-300 mb-1.5">Password</label>
+          <input type="password" id="login-pwd" required placeholder="••••••••"
+                 class="w-full px-4 py-3 rounded-xl bg-stone-950 border border-stone-800 focus:border-amber-500 text-white text-xs focus:outline-none">
+        </div>
+
+        <button type="submit" id="login-submit-btn" class="w-full py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-xs uppercase tracking-widest shadow-lg shadow-amber-500/20 transition-all flex items-center justify-center gap-2">
+          <i class="fa-solid fa-right-to-bracket"></i> Sign In
+        </button>
+      </form>
+
+      <!-- Default Credentials Hint -->
+      <div class="mt-6 pt-6 border-t border-stone-800/80 text-center">
+        <div class="bg-stone-950/80 rounded-xl p-3 border border-stone-800 text-[11px] text-stone-400">
+          <span class="font-bold text-amber-400">Administrator Credentials:</span><br>
+          Username: <code class="text-stone-300 font-mono">admin</code> &bull; Password: <code class="text-stone-300 font-mono">AdminPass123!</code>
+        </div>
+        <p class="text-xs text-stone-400 mt-4">
+          Don't have an account yet? 
+          <a href="/register.html" class="font-bold text-amber-400 hover:underline">Create an Account</a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script src="/config.js"></script>
+  <script src="/js/api.js"></script>
+  <script>
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById('login-error');
+      const errText = document.getElementById('login-error-text');
+      const submitBtn = document.getElementById('login-submit-btn');
+
+      errBox.classList.add('hidden');
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Signing in...';
+
+      const ident = document.getElementById('login-ident').value.trim();
+      const password = document.getElementById('login-pwd').value;
+
+      try {
+        const res = await FoodHeaven.apiRequest('/api/auth/login', {
+          method: 'POST',
+          body: { username: ident, password }
+        });
+
+        FoodHeaven.setAuth(res.token, res.user);
+
+        if (res.user && res.user.is_staff) {
+          window.location.href = '/admin/dashboard.html';
+        } else {
+          window.location.href = '/menu.html';
+        }
+      } catch (err) {
+        errText.textContent = err.message || 'Invalid username or password.';
+        errBox.classList.remove('hidden');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Sign In';
+      }
+    });
+  </script>
+</body>
+</html>
