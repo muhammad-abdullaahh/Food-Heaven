@@ -35,11 +35,26 @@ def _require_admin(request):
     return None
 
 
-# ── Health ───────────────────────────────────────────────────────────────────
+# ── Health & Root ────────────────────────────────────────────────────────────
+
+def api_root(request):
+    return 200, {
+        'status': 'ok',
+        'app': 'FoodHeaven API',
+        'database': db.backend,
+        'endpoints': {
+            'health': '/api/health',
+            'menu': '/api/menu',
+            'orders': '/api/orders',
+            'reservations': '/api/reservations',
+            'auth_login': '/api/auth/login',
+            'auth_register': '/api/auth/register',
+        }
+    }
+
 
 def api_health(request):
-    db.cursor.execute("SELECT 1 AS ok")
-    row = db.cursor.fetchone()
+    row = db.fetchone("SELECT 1 AS ok")
     return 200, {
         'status': 'ok',
         'app': 'FoodHeaven API',
@@ -289,6 +304,7 @@ def api_admin_messages(request):
 
 # ── Register Router Endpoints ────────────────────────────────────────────────
 
+Router.add('GET', '/', api_root)
 Router.add('GET', '/api/health', api_health)
 
 Router.add('POST', '/api/auth/register', api_register)

@@ -41,11 +41,12 @@ class Database:
 
     def __init__(self, db_path=None):
         self.db_url = _get_database_url()
-        self.db_path = db_path or os.environ.get('FOODHEAVEN_DB_PATH', 'foodheaven.db')
+        default_sqlite = '/tmp/foodheaven.db' if os.environ.get('VERCEL') else 'foodheaven.db'
+        self.db_path = db_path or os.environ.get('FOODHEAVEN_DB_PATH', default_sqlite)
         self.backend = 'postgres' if self.db_url else 'sqlite'
         self._local = threading.local()
         self._setup_lock = threading.RLock()
-        self.setup()
+        self._is_setup = False
 
     def _create_connection(self):
         if self.backend == 'postgres':
@@ -55,7 +56,7 @@ class Database:
             if 'sslmode=' not in conn_url and 'localhost' not in conn_url and '127.0.0.1' not in conn_url:
                 sep = '&' if '?' in conn_url else '?'
                 conn_url = f"{conn_url}{sep}sslmode=require"
-            conn = psycopg.connect(conn_url)
+            conn = psycopg.connect(conn_url, connect_timeout=10)
             conn.autocommit = True
             return conn
         else:
@@ -66,6 +67,10 @@ class Database:
     @property
     def conn(self):
         conn = getattr(self._local, 'conn', None)
+        if conn is not None and self.backend == 'postgres' and getattr(conn, 'closed', False):
+            conn = None
+            self._local.conn = None
+            self._local.cursor = None
         if conn is None:
             conn = self._create_connection()
             self._local.conn = conn
@@ -74,16 +79,34 @@ class Database:
     @property
     def cursor(self):
         cursor = getattr(self._local, 'cursor', None)
+        if cursor is not None and getattr(cursor, 'closed', False):
+            cursor = None
+            self._local.cursor = None
         if cursor is None:
             cursor = self.conn.cursor()
             self._local.cursor = cursor
         return cursor
 
-    def execute(self, sql, params=None):
+    def ensure_setup(self):
+        if not self._is_setup:
+            self.setup()
+
+    def execute(self, sql, params=None, _ensure=True):
+        if _ensure and not self._is_setup:
+            self.setup()
         sql = _translate_sql(sql, self.backend)
         params = params or ()
         cur = self.cursor
-        cur.execute(sql, params)
+        try:
+            cur.execute(sql, params)
+        except Exception:
+            if self.backend == 'postgres' and getattr(self.conn, 'closed', False):
+                self._local.conn = None
+                self._local.cursor = None
+                cur = self.cursor
+                cur.execute(sql, params)
+            else:
+                raise
         if self.backend == 'sqlite':
             self.conn.commit()
         return cur
@@ -102,10 +125,13 @@ class Database:
 
     def setup(self):
         with self._setup_lock:
+            if self._is_setup:
+                return
             if self.backend == 'postgres':
                 self._setup_postgres()
             else:
                 self._setup_sqlite()
+            self._is_setup = True
 
     def _setup_postgres(self):
         queries = [
@@ -208,7 +234,7 @@ class Database:
             """
         ]
         for q in queries:
-            self.execute(q)
+            self.execute(q, _ensure=False)
 
     def _setup_sqlite(self):
         queries = [
@@ -311,7 +337,7 @@ class Database:
             """
         ]
         for q in queries:
-            self.execute(q)
+            self.execute(q, _ensure=False)
 
 
 db = Database()

@@ -85,7 +85,7 @@ def ensure_admin():
     admin_pass = os.environ.get('FOODHEAVEN_ADMIN_PASSWORD', 'AdminPass123!').strip() or 'AdminPass123!'
     admin_email = os.environ.get('FOODHEAVEN_ADMIN_EMAIL', 'admin@foodheaven.com').strip() or 'admin@foodheaven.com'
 
-    existing = db.fetchone("SELECT id FROM users WHERE is_staff = 1 OR is_staff = TRUE LIMIT 1")
+    existing = db.fetchone("SELECT id FROM users WHERE is_staff = ? LIMIT 1", (True,))
     if not existing:
         pw_hash = hash_password(admin_pass)
         db.execute(
@@ -100,7 +100,8 @@ def get_menu_items(category=None, search=None, only_available=True):
     sql = "SELECT * FROM menu_items WHERE 1=1"
     params = []
     if only_available:
-        sql += " AND (is_available = 1 OR is_available = TRUE)"
+        sql += " AND is_available = ?"
+        params.append(True)
     if category and category.lower() != 'all':
         sql += " AND LOWER(category) = ?"
         params.append(category.strip().lower())

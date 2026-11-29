@@ -54,6 +54,10 @@ class FoodHeavenSystemTests(unittest.TestCase):
         return status_code, data
 
     def test_01_health_check(self):
+        status, root_data = self._request('GET', '/')
+        self.assertEqual(status, 200)
+        self.assertEqual(root_data.get('status'), 'ok')
+
         status, data = self._request('GET', '/api/health')
         self.assertEqual(status, 200)
         self.assertEqual(data.get('status'), 'ok')
