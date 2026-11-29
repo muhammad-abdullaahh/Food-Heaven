@@ -316,7 +316,8 @@ def ensure_seed_data():
         ('Mint Lemonade', 'Fresh squeezed lemon juice with crushed mint leaves and ice.', 4.50, 'Drinks', '/images/mint_lemonade.jpg', 4.8),
     ]
     for it in items:
-        db.execute(
-            "INSERT INTO menu_items (name, description, price, category, image_url, rating, review_count, is_available) VALUES (?, ?, ?, ?, ?, ?, 50, ?)",
-            (it[0], it[1], it[2], it[3], it[4], it[5], True)
-        )
+        if not db.fetchone("SELECT id FROM menu_items WHERE name = ?", (it[0],)):
+            db.execute(
+                "INSERT INTO menu_items (name, description, price, category, image_url, rating, review_count, is_available) VALUES (?, ?, ?, ?, ?, ?, 50, ?)",
+                (it[0], it[1], it[2], it[3], it[4], it[5], True)
+            )
