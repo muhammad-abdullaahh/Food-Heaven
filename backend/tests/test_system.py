@@ -187,6 +187,25 @@ class FoodHeavenSystemTests(unittest.TestCase):
         status, del_res = self._request('DELETE', f'/api/admin/menu/{dish_id}', token=admin_token)
         self.assertEqual(status, 200)
 
+        # Non-admin denied creating admin user
+        status, _ = self._request('POST', '/api/admin/users', body={
+            'username': 'unauthorized_admin',
+            'email': 'unauth@test.com',
+            'password': 'Password123!'
+        }, token=guest_token)
+        self.assertEqual(status, 403)
+
+        # Admin creates another admin user
+        status, new_admin = self._request('POST', '/api/admin/users', body={
+            'username': 'manager2',
+            'email': 'manager2@foodheaven.com',
+            'password': 'ManagerPass123!',
+            'full_name': 'Floor Manager',
+            'is_staff': True
+        }, token=admin_token)
+        self.assertEqual(status, 201)
+        self.assertTrue(new_admin['user']['is_staff'])
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -33,7 +33,7 @@ def verify_password(password, stored_hash):
 
 # ── Auth & Users ─────────────────────────────────────────────────────────────
 
-def register_user(username, email, password, full_name=''):
+def register_user(username, email, password, full_name='', is_staff=False):
     username = username.strip()
     email = email.strip().lower()
     if not username or not email or not password:
@@ -46,9 +46,11 @@ def register_user(username, email, password, full_name=''):
     pw_hash = hash_password(password)
     db.execute(
         "INSERT INTO users (username, email, password_hash, full_name, is_staff, is_active) VALUES (?, ?, ?, ?, ?, ?)",
-        (username, email, pw_hash, full_name, False, True)
+        (username, email, pw_hash, full_name, bool(is_staff), True)
     )
     user = db.fetchone("SELECT id, username, email, full_name, is_staff, is_active FROM users WHERE username = ?", (username,))
+    if user:
+        user['is_staff'] = bool(user.get('is_staff', False))
     
     # Initialize loyalty points
     db.execute("INSERT INTO loyalty_points (user_id, points, tier) VALUES (?, 50, 'Silver')", (user['id'],))

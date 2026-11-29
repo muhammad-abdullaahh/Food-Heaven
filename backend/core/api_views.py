@@ -302,6 +302,24 @@ def api_admin_messages(request):
     return 200, {'messages': messages}
 
 
+def api_admin_user_create(request):
+    err = _require_admin(request)
+    if err:
+        return err
+    data = request.json or {}
+    try:
+        user = register_user(
+            username=data.get('username', ''),
+            email=data.get('email', ''),
+            password=data.get('password', ''),
+            full_name=data.get('full_name', ''),
+            is_staff=bool(data.get('is_staff', True)),
+        )
+        return 201, {'user': user}
+    except Exception as exc:
+        return 400, {'error': str(exc)}
+
+
 # ── Register Router Endpoints ────────────────────────────────────────────────
 
 Router.add('GET', '/', api_root)
@@ -332,3 +350,4 @@ Router.add('DELETE', '/api/admin/menu/<int:id>', api_admin_menu_delete)
 Router.add('PUT', '/api/admin/orders/<int:id>/status', api_admin_order_status)
 Router.add('PUT', '/api/admin/reservations/<int:id>/status', api_admin_reservation_status)
 Router.add('GET', '/api/admin/messages', api_admin_messages)
+Router.add('POST', '/api/admin/users', api_admin_user_create)
