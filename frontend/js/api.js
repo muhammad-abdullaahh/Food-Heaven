@@ -39,7 +39,7 @@
     let cleanPath = path;
     if (cleanPath.startsWith("/api/")) {
       const [base, query] = cleanPath.split("?");
-      cleanPath = (base.endsWith("/") ? base : `${base}/`) + (query ? `?${query}` : "");
+      cleanPath = base.replace(/\/+$/, "") + (query ? `?${query}` : "");
     }
 
     const res = await fetch(`${getApiBase()}${cleanPath}`, {

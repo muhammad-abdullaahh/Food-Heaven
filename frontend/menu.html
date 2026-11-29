@@ -131,6 +131,7 @@
     let allMenuItems = [];
     let currentCategory = '';
     let searchQuery = '';
+    let menuLoadError = '';
 
     document.addEventListener('DOMContentLoaded', async () => {
       FoodHeaven.initNavbar('menu');
@@ -158,15 +159,17 @@
 
     async function loadMenu() {
       try {
+        menuLoadError = '';
         const data = await FoodHeaven.apiRequest('/api/menu');
         allMenuItems = data.items || [];
         renderMenu();
       } catch (err) {
         console.error(err);
+        menuLoadError = err.message || 'Could not load the menu items.';
         document.getElementById('menu-items-grid').innerHTML = `
           <div class="col-span-full text-center py-12 text-stone-400">
             <i class="fa-solid fa-triangle-exclamation text-amber-500 text-3xl mb-3"></i>
-            <p>Could not load the menu items.</p>
+            <p>${menuLoadError}</p>
           </div>
         `;
       }
@@ -174,6 +177,15 @@
 
     function renderMenu() {
       const container = document.getElementById('menu-items-grid');
+      if (menuLoadError) {
+        container.innerHTML = `
+          <div class="col-span-full text-center py-12 text-stone-400">
+            <i class="fa-solid fa-triangle-exclamation text-amber-500 text-3xl mb-3"></i>
+            <p>${menuLoadError}</p>
+          </div>
+        `;
+        return;
+      }
       let filtered = allMenuItems;
 
       if (currentCategory) {
