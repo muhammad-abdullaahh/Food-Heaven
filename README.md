@@ -1,11 +1,12 @@
 # FoodHeaven 🍽️
 
-[![Language](https://img.shields.io/badge/Language-C%23-239120?style=for-the-badge&logo=csharp&logoColor=white)](https://learn.microsoft.com/en-us/dotnet/csharp/)
-[![Framework](https://img.shields.io/badge/Framework-ASP.NET%20Core%20MVC-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
-[![Styling](https://img.shields.io/badge/Styling-Tailwind%20CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
-[![Database](https://img.shields.io/badge/Database-SQL%20Server-CC2927?style=for-the-badge&logo=microsoftsqlserver&logoColor=white)](#)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Visit%20App-0070F3?style=for-the-badge&logo=vercel&logoColor=white)](https://food-heaven-frontend.vercel.app/)
+[![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Supabase-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![Docker](https://img.shields.io/badge/Docker-Containerized-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-Frontend-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 
-Experience Culinary Excellence. A premium, full-stack restaurant management system built with ASP.NET Core MVC and Tailwind CSS.
+A modern, full-stack restaurant ordering and table reservation platform powered by a **Python WSGI REST API**, **Supabase PostgreSQL**, **Docker**, and a decoupled responsive frontend deployed on **Vercel**.
 
 ---
 
@@ -15,217 +16,134 @@ Experience Culinary Excellence. A premium, full-stack restaurant management syst
 
 ---
 
+## 🌐 Live Links
+
+- **Live Web App:** [https://food-heaven-frontend.vercel.app/](https://food-heaven-frontend.vercel.app/)
+- **Backend API Health Check:** [https://food-heaven-virid.vercel.app/api/health](https://food-heaven-virid.vercel.app/api/health)
+
+---
+
 ## 🗺️ Navigation Index
 
 1. [📖 Overview](#-overview)
 2. [✨ Key Features](#-key-features)
-3. [🏗️ Application Architecture](#%EF%B8%8F-application-architecture)
-4. [🚀 Tech Stack](#-tech-stack)
-5. [🛠️ Getting Started](#%EF%B8%8F-getting-started)
-6. [🔐 Admin Access](#-admin-access)
-7. [🕒 Business Logic Details](#-business-logic-details)
-8. [🤝 Contributing](#-contributing)
+3. [🏗️ Architecture & Tech Stack](#️-architecture--tech-stack)
+4. [📂 Project Structure](#-project-structure)
+5. [🛠️ Getting Started](#️-getting-started)
+6. [🧪 Testing](#-testing)
+7. [🚀 Cloud Deployment](#-cloud-deployment)
+8. [📦 Legacy Reference](#-legacy-reference)
 
 ---
 
 ## 📖 Overview
 
-**FoodHeaven** is a modern, responsive web application designed for high-end restaurants. It bridges the gap between customer engagement and restaurant operations, offering a stunning public-facing interface for diners and a powerful, mobile-responsive dashboard for administrators.
-
-Whether you are booking a table for a romantic dinner, ordering your favorite meal online, or managing the day-to-day operations of a busy kitchen, FoodHeaven makes it seamless.
+**FoodHeaven** bridges customer engagement and restaurant operations with a clean, decoupled 3-tier architecture. Diners can browse dynamic menus, place online orders, and reserve tables in real time, while restaurant staff manage orders, reservations, menu items, and users from a role-protected admin dashboard.
 
 ---
 
 ## ✨ Key Features
 
-### 🌍 Public Interface (Customer)
-- **Stunning UI/UX:** Built with a "dark mode first" premium aesthetic, featuring smooth parallax scroll, glassmorphism, and micro-animations.
-- **Dynamic Menu:** Browse items by category (Starters, Mains, Desserts, Drinks) with instant search and filtering.
-- **Online Ordering:** Full shopping cart functionality with persistent local storage and order history tracking.
-- **Table Reservations:** Real-time table booking system with party size and special requests.
-- **Live Status:** Footer "Working Hours" indicator that dynamically updates (Open/Closed) based on the time of day.
-- **Responsive Design:** Flawless experience on mobile, tablet, and desktop.
+### 🌍 Customer Interface
+- **Modern Responsive UI:** Dark-mode-first aesthetic built with Tailwind CSS and custom styling across mobile, tablet, and desktop.
+- **Dynamic Menu:** Browse dishes by category with real-time search, filtering, and availability status.
+- **Online Ordering & Cart:** Persistent shopping cart, promo code support, checkout flow, and order tracking.
+- **Table Reservations:** Real-time booking system with party size, date/time selection, and special requests.
+- **Live Business Status:** Dynamic footer "Working Hours" status indicator (Open/Closed).
 
-### 🛡️ Admin Dashboard (Staff)
-- **Mobile-First Control:** A fully responsive sidebar and grid layout that works perfectly on iPads and phones for staff on the move.
-- **Menu Management:** Add, edit, or remove dishes, adjust prices, and update availability in real-time.
-- **Order Command Center:** View incoming orders, update status (Pending -> Preparing -> Completed), and track revenue.
-- **Reservation Book:** Manage upcoming bookings and optimize table turnover.
-- **User Management:** View registered users and manage admin staff access.
-- **Analytics:** Daily revenue reports, order counts, and historical data visualization.
-- **Message Center:** Read and respond to customer inquiries from the contact form.
+### 🛡️ Admin Dashboard
+- **Role-Protected Staff Access:** Stateless token authentication and role-based access control for administrators.
+- **Menu Management:** Create, edit, price, and toggle availability of dishes in real time.
+- **Order Command Center:** Track incoming orders and update order statuses (`Pending` → `Preparing` → `Completed`).
+- **Reservation Book & User Management:** Manage upcoming bookings, customer inquiries, and staff accounts (`POST /api/admin/users`).
 
 ---
 
-## 🏗️ Application Architecture
+## 🏗️ Architecture & Tech Stack
 
-The system utilizes an **ASP.NET Core MVC** architectural pattern with a decoupled data access layer via raw SQL commands and a custom helper to optimize performance.
+FoodHeaven runs on a decoupled **3-tier serverless architecture**:
 
-```mermaid
-classDiagram
-    class User {
-        +String Username
-        +String Email
-        +String Role
-    }
-    class MenuItem {
-        +int Id
-        +String Name
-        +String Description
-        +decimal Price
-        +String Category
-        +String ImageUrl
-        +bool IsAvailable
-    }
-    class Order {
-        +int Id
-        +String CustomerName
-        +String CustomerEmail
-        +String CustomerPhone
-        +decimal TotalAmount
-        +String Status
-        +DateTime CreatedAt
-    }
-    class Reservation {
-        +int Id
-        +String CustomerName
-        +String CustomerEmail
-        +String CustomerPhone
-        +DateTime ReservationDate
-        +int PartySize
-        +String SpecialRequests
-    }
-    class LoyaltyAccount {
-        +int Id
-        +int UserId
-        +int Points
-    }
-    class ContactMessage {
-        +int Id
-        +String Name
-        +String Email
-        +String Subject
-        +String Message
-        +DateTime CreatedAt
-    }
+- **Backend API:** Python 3.12 WSGI REST API (`backend/server.py`, `backend/api/`, `backend/core/`) deployed as Vercel Serverless Functions
+- **Database:** PostgreSQL hosted on Supabase (`psycopg` driver, schema & seed SQL in `database/`)
+- **Frontend:** Responsive HTML5, Tailwind CSS, and modular Vanilla JavaScript (`frontend/`)
+- **Containerization:** Docker & Docker Compose (`backend/Dockerfile`, `docker-compose.yml` with Nginx for frontend)
 
-    class AccountController {
-        +Login()
-        +Register()
-        +Logout()
-    }
-    class MenuController {
-        +Index()
-        +Details()
-    }
-    class OrderController {
-        +Checkout()
-        +History()
-    }
-    class ReservationController {
-        +BookTable()
-        +MyReservations()
-    }
-    class AdminController {
-        +Dashboard()
-        +ManageMenu()
-        +ManageOrders()
-        +ManageReservations()
-    }
+---
 
-    class DbHelper {
-        +ExecuteReader()
-        +ExecuteNonQuery()
-        +ExecuteScalar()
-    }
+## 📂 Project Structure
 
-    AccountController --> User : authenticates
-    MenuController --> MenuItem : displays
-    OrderController --> Order : creates
-    ReservationController --> Reservation : schedules
-    AdminController --> Order : updates
-    AdminController --> MenuItem : modifies
-    AdminController --> Reservation : manages
-    AdminController --> ContactMessage : reads
-    
-    AccountController --> DbHelper : queries
-    MenuController --> DbHelper : queries
-    OrderController --> DbHelper : queries
-    ReservationController --> DbHelper : queries
-    AdminController --> DbHelper : queries
+```text
+Food-Heaven/
+├── backend/                 # Python 3.12 WSGI API, core modules, tests & Vercel config
+│   ├── api/                 # Serverless entrypoints for Vercel
+│   ├── core/                # HTTP app, routing, database & auth logic
+│   ├── tests/               # Automated system tests (test_system.py)
+│   ├── Dockerfile           # Python 3.12-slim container image
+│   ├── requirements.txt     # psycopg[binary]
+│   ├── server.py            # Threaded local WSGI server
+│   └── vercel.json          # Serverless route rewrites
+├── frontend/                # Decoupled web client & admin dashboard
+│   ├── admin/               # Admin dashboard views
+│   ├── css/                 # Stylesheets
+│   ├── js/                  # API client & UI logic
+│   ├── config.js            # Environment-aware API base URL config
+│   └── *.html               # Customer pages (index, menu, cart, reservation, etc.)
+├── database/                # PostgreSQL schema and seed scripts
+├── docker-compose.yml       # Local multi-container setup (backend + nginx frontend)
+└── README_DEPLOYMENT.md     # Step-by-step Supabase & Vercel deployment guide
 ```
-
----
-
-## 🚀 Tech Stack
-
-- **Framework:** [.NET 8 (ASP.NET Core MVC)](https://dotnet.microsoft.com/)
-- **Database:** Entity Framework Core with SQL Server (and direct `DbHelper` raw SQL execution)
-- **Styling:** [Tailwind CSS](https://tailwindcss.com/) (CDN & Configured) + Custom CSS Variables
-- **Frontend Logic:** Vanilla JavaScript (Zero-dependency, fast & lightweight)
-- **Icons:** Google Material Symbols
-- **Security:** BCrypt Password Hashing, Role-Based Authorization
 
 ---
 
 ## 🛠️ Getting Started
 
-### Prerequisites
-- [.NET 8.0 SDK](https://dotnet.microsoft.com/download)
-- SQL Server (LocalDB or Express)
+### Option 1: Docker Full-Stack (Recommended)
 
-### Installation
+Run both the Python backend and Nginx frontend locally with one command:
 
-1. **Clone the repository:**
+```bash
+git clone https://github.com/muhammad-abdullaahh/Food-Heaven.git
+cd Food-Heaven
+docker compose up --build
+```
+
+- **Frontend:** `http://localhost:3000`
+- **Backend API:** `http://localhost:8081`
+- **Health Check:** `http://localhost:8081/api/health`
+
+*(Configure `DATABASE_URL`, `FOODHEAVEN_ADMIN_USERNAME`, `FOODHEAVEN_ADMIN_PASSWORD`, and `FOODHEAVEN_ADMIN_EMAIL` via environment variables or a `.env` file as needed.)*
+
+### Option 2: Local Python Setup
+
+1. **Install dependencies:**
    ```bash
-   git clone https://github.com/asad594/Food-Heaven-.git
-   cd Food-Heaven-
+   pip install -r backend/requirements.txt
    ```
-2. **Configure Database:** Update the connection string in `appsettings.json` if necessary:
-   ```json
-   "ConnectionStrings": {
-     "DefaultConnection": "Server=(localdb)\\mssqllocaldb;Database=FoodHeavenDB;Trusted_Connection=True;MultipleActiveResultSets=true"
-   }
-   ```
-3. **Run Migrations / Setup Database Schema:**
+2. **Start the backend server:**
    ```bash
-   dotnet ef database update
+   python backend/server.py
    ```
-4. **Start the Application:**
-   ```bash
-   dotnet run
-   ```
-   Visit `http://localhost:5000` or the ports specified in your console in your browser.
+   The API will listen on `http://localhost:8081`.
+3. **Serve `frontend/`** using any local static server (e.g. `python -m http.server 3000 --directory frontend`).
 
 ---
 
-## 🔐 Admin Access
+## 🧪 Testing
 
-The system automatically seeds default admin accounts on the first run.
+Run the backend automated test suite:
 
-| Role | Username | Password |
-|:---|:---|:---|
-| **Super Admin** | `admin` | `admin@123` |
-
-> [!NOTE]
-> For security, please change these credentials after your first login via the Admin Dashboard.
+```bash
+python -m unittest discover -s backend/tests
+```
 
 ---
 
-## 🕒 Business Logic Details
+## 🚀 Cloud Deployment
 
-The application features smart schedule logic for the "Open Now" indicator:
-- **Monday - Friday:** 11:00 AM – 02:00 AM (Next Day)
-- **Saturday - Sunday:** 11:00 AM – 04:00 AM (Next Day)
+For full instructions on setting up **Supabase PostgreSQL** and deploying both `backend/` and `frontend/` to **Vercel**, see [`README_DEPLOYMENT.md`](README_DEPLOYMENT.md).
 
 ---
 
-## 🤝 Contributing
+## 📦 Legacy Reference
 
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-1. Fork the Project
-2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your Changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the Branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
+Earlier academic versions of this project built with **ASP.NET Core MVC (C#)** and **SQL Server** remain in the repository root for historical reference. All active development and live deployments use the decoupled **Python + PostgreSQL** architecture in `backend/`, `frontend/`, and `database/`.
